@@ -21,7 +21,7 @@ test("PRD preserves section order, original formulas and open decisions", async 
   expect(current).not.toContain("提交候选");
   await page.goto("/");
   await expect(page.locator(".document-meta")).toHaveText(
-    "PRD v0.6 · 原型 v0.3.3 · 2026-11-26",
+    "PRD v0.6 · 原型 v0.3.4 · 2026-11-26",
   );
   await expect(page.locator(".document-status")).toHaveText("状态：需求评审稿");
   await expect(page.locator("#section-01 h2")).toHaveText(

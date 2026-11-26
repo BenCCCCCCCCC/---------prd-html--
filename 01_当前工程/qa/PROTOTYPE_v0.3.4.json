@@ -1,0 +1,54 @@
+{
+  "version": "0.3.4",
+  "prdVersion": "0.6",
+  "date": "2026-11-26",
+  "environment": "Windows / Chrome 158",
+  "unit": 87,
+  "e2e": {
+    "expected": 107,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "visual": {
+    "expected": 4,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "snapshots": 76,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "prototypeChecks": [
+    "Primary CTA visible on first screen",
+    "Preference button aligned within 2px of record center at all four widths, with a 44px hit target",
+    "Recovery dialog anchored to visible player bottom and aligned with player width",
+    "Opening saved preferences and returning to recovery",
+    "Escape and browser Back close the recovery sheet and restore focus"
+  ],
+  "standalone": {
+    "sha256": "0379b393a5765939b34c0cef53a68783b8c53bd33f55067d5a46f732befdbb6d",
+    "sections": 19,
+    "byteIdenticalDownloads": [
+      "Markdown",
+      "Word",
+      "PDF",
+      "Sources"
+    ],
+    "offlineApplyUndoReturn": true,
+    "externalRequests": 0
+  },
+  "documents": {
+    "wordBodyMatchesMarkdown": true,
+    "pdfPages": 17,
+    "sha256": {
+      "PRD_v0.6.md": "d5e90c0614c5064fbb06199ef539235a43a8304a4ca78fe7d3e39b7bf9c808a9",
+      "PRD_v0.6_需求评审稿.docx": "f74b56831174f31f852297653b9a7f6b999e611153802d66df65068401379cb1",
+      "PRD_v0.6_需求评审稿.pdf": "62c1e05f5c74abb5161b8d21f47761255ccf8813328701d8240d549f424f90c9"
+    }
+  }
+}

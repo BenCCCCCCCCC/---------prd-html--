@@ -1,8 +1,8 @@
 # 当前工程
 
-PRD v0.6 · 原型 v0.3.3 · 2026-11-26
+PRD v0.6 · 原型 v0.3.4 · 2026-11-26
 
-[需求文档](docs/PRD_v0.6.md) · [设计来源](docs/SOURCES_v0.6.md) · [本轮交接](docs/HANDOFF.md) · [已构建网页](../02_交付文件/v0.3.3/阅读说明.md)
+[需求文档](docs/PRD_v0.6.md) · [设计来源](docs/SOURCES_v0.6.md) · [本轮交接](docs/HANDOFF.md) · [已构建网页](../02_交付文件/v0.3.4/阅读说明.md)
 
 ## 源码预览
 
@@ -24,4 +24,4 @@ pnpm exec playwright install chromium
 pnpm quality
 ```
 
-[上一版交付](../02_交付文件/v0.3.2/)保留旧版文档、构建与自审。[历史工程说明](https://github.com/BenCCCCCCCCC/---------prd-html--/blob/97ee78f92552a3c9ce3bd4b7ffb9d648d037026b/01_当前工程/README.md)记录此前各批次的运行方式。
+[上一版交付](../02_交付文件/v0.3.3/)保留旧版文档、构建与自审。[历史工程说明](https://github.com/BenCCCCCCCCC/---------prd-html--/blob/97ee78f92552a3c9ce3bd4b7ffb9d648d037026b/01_当前工程/README.md)记录此前各批次的运行方式。

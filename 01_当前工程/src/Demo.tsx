@@ -48,7 +48,8 @@ type Panel =
   | "ai"
   | "manage"
   | "promote"
-  | "discard";
+  | "discard"
+  | "recovery";
 export default function Demo({
   preview = false,
   active = true,
@@ -67,6 +68,8 @@ export default function Demo({
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const [panel, setPanel] = useState<Panel>("root");
+  const recoveryOpen = panel === "recovery";
+  const sheetOpen = !!draft || recoveryOpen;
   const [quick, setQuick] = useState(false);
   const [showAnnotations, setShowAnnotations] = useState(true);
   const [queueOpen, setQueueOpen] = useState(false);
@@ -94,6 +97,14 @@ export default function Demo({
   const dialog = useRef<HTMLDialogElement>(null);
   const product = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  const manageFromRecovery = useRef(false);
+  useLayoutEffect(() => {
+    if (dialog.current?.open && (recoveryOpen || manageFromRecovery.current)) {
+      dialog.current
+        .querySelector<HTMLButtonElement>(".sheet-header button")
+        ?.focus({ preventScroll: true });
+    }
+  }, [panel, recoveryOpen]);
   const touchY = useRef<number | null>(null);
   const ownsHistoryEntry = useRef(false);
   const activeRef = useRef(active);
@@ -127,8 +138,17 @@ export default function Demo({
         (!activeRef.current || !window.location.hash.startsWith("#/demo"))
       )
         return;
-      if (!draftRef.current) return;
-      if (panel !== "root" && panel !== "manage") {
+      if (!draftRef.current) {
+        if (panel === "recovery" && ownsHistoryEntry.current) {
+          ownsHistoryEntry.current = false;
+          close();
+        }
+        return;
+      }
+      if (panel === "manage" && manageFromRecovery.current) {
+        back();
+        history.pushState({ ...history.state, recommendationSheet: true }, "");
+      } else if (panel !== "root" && panel !== "manage") {
         abort.current?.abort();
         activeRequest.current = "";
         setPanel("root");
@@ -158,16 +178,17 @@ export default function Demo({
     return () => clearTimeout(timer);
   }, [receipt]);
   useEffect(() => {
-    if (active && draft && !dialog.current?.open) dialog.current?.showModal();
-  }, [draft, active]);
+    if (active && sheetOpen && !dialog.current?.open)
+      dialog.current?.showModal();
+  }, [sheetOpen, active]);
   useEffect(() => {
-    if (!draft || !active) return;
+    if (!sheetOpen || !active) return;
     const align = () => {
       const bounds = product.current?.getBoundingClientRect();
       if (bounds && dialog.current) {
         dialog.current.style.left = `${bounds.left}px`;
         dialog.current.style.width = `${bounds.width}px`;
-        dialog.current.style.bottom = `${bounds.bottom >= window.innerHeight * 0.9 ? Math.max(0, window.innerHeight - bounds.bottom) : 0}px`;
+        dialog.current.style.bottom = `${recoveryOpen || bounds.bottom >= window.innerHeight * 0.9 ? Math.max(0, window.innerHeight - bounds.bottom) : 0}px`;
         dialog.current.style.setProperty(
           "--annotation-left",
           `${bounds.right + 48}px`,
@@ -176,8 +197,12 @@ export default function Demo({
     };
     align();
     window.addEventListener("resize", align);
-    return () => window.removeEventListener("resize", align);
-  }, [draft, active]);
+    if (recoveryOpen) window.addEventListener("scroll", align, true);
+    return () => {
+      window.removeEventListener("resize", align);
+      window.removeEventListener("scroll", align, true);
+    };
+  }, [sheetOpen, active, recoveryOpen]);
   useEffect(() => {
     const timer = setInterval(() => {
       const s = stateRef.current;
@@ -253,15 +278,19 @@ export default function Demo({
     }
   }
   function open(next: Panel = "root", isQuick = false) {
-    history.pushState({ ...history.state, recommendationSheet: true }, "");
-    ownsHistoryEntry.current = true;
-    opener.current = document.activeElement as HTMLElement;
+    if (!ownsHistoryEntry.current) {
+      history.pushState({ ...history.state, recommendationSheet: true }, "");
+      ownsHistoryEntry.current = true;
+      opener.current = document.activeElement as HTMLElement;
+    }
+    manageFromRecovery.current = recoveryOpen && next === "manage";
+    setPanel(next);
+    setMessage("");
+    if (next === "recovery") return;
     const d = openDraft(state);
     setDraft(d);
     draftRef.current = d;
-    setPanel(next);
     setQuick(isQuick);
-    setMessage("");
     setInput("");
     setCandidate(null);
     setParseState("idle");
@@ -277,6 +306,8 @@ export default function Demo({
     abort.current?.abort();
     activeRequest.current = "";
     dialog.current?.close();
+    manageFromRecovery.current = false;
+    setPanel("root");
     setDraft(null);
     draftRef.current = null;
     setCandidate(null);
@@ -290,7 +321,14 @@ export default function Demo({
     }
   }
   function back() {
-    if (panel === "root" || panel === "manage") close();
+    if (panel === "manage" && manageFromRecovery.current) {
+      manageFromRecovery.current = false;
+      setDraft(null);
+      draftRef.current = null;
+      setRemove(null);
+      setMessage("");
+      setPanel("recovery");
+    } else if (panel === "root" || panel === "manage" || recoveryOpen) close();
     else {
       abort.current?.abort();
       activeRequest.current = "";
@@ -349,7 +387,7 @@ export default function Demo({
   function doUndo(id: string | undefined) {
     if (!id) return;
     const r = undo(stateRef.current, id);
-    setMessage(draft ? (r.error ?? "已撤销本轮调整。") : "");
+    setMessage(draft || recoveryOpen ? (r.error ?? "已撤销本轮调整。") : "");
     if (!r.error) {
       update(refresh(r.state));
     }
@@ -655,59 +693,22 @@ export default function Demo({
               </div>
             </ProductFeedback>
           )}
-          {!draft && message && (
+          {!sheetOpen && message && (
             <p className="notice" role="status">
               {message}
             </p>
           )}
           {!preview && (
             <div className="current-state">
-              <details>
-                <summary>当前调整与恢复</summary>
-                <p>
-                  {freshLabel(p.freshness)} /{" "}
-                  {p.positiveTagIds.map(tagLabel).join("、") || "不限方向"}
-                </p>
-                <p>
-                  少推：
-                  {p.negativeTargets.map(targetLabel).join("、") || "暂无"}
-                  。仍可能出现。
-                </p>
-                <div className="actions">
-                  <button
-                    disabled={
-                      !last?.afterPatch ||
-                      last.dirtyFields.some(
-                        (f) =>
-                          state.fieldVersions[f] !== last.fieldVersions?.[f],
-                      )
-                    }
-                    onClick={() => doUndo(last?.operationId)}
-                  >
-                    撤销上次调整
-                  </button>
-                  <button
-                    onClick={() => {
-                      const s = clone(state);
-                      s.session = clone(catalog.initialSessionOverride);
-                      s.sessionStarted = null;
-                      s.revision++;
-                      for (const f of [
-                        "freshness",
-                        "positiveTagIds",
-                        "negativeTargets",
-                      ] as const)
-                        s.fieldVersions[f] = s.revision;
-                      s.requestId = crypto.randomUUID();
-                      update(refresh(s));
-                      setMessage("已恢复长期偏好。");
-                    }}
-                  >
-                    结束本次调整
-                  </button>
-                  <button onClick={() => open("manage")}>已保存偏好</button>
-                </div>
-              </details>
+              <button
+                className="recovery-trigger"
+                aria-haspopup="dialog"
+                aria-expanded={recoveryOpen}
+                onClick={() => open("recovery")}
+              >
+                当前调整与恢复{" "}
+                <span aria-hidden="true" className="up-chevron" />
+              </button>
             </div>
           )}
           {queueOpen && (
@@ -992,6 +993,86 @@ export default function Demo({
           if (e.target === dialog.current) close();
         }}
       >
+        {recoveryOpen && (
+          <div className="sheet-inner recovery-inner">
+            <div className="sheet-grab" aria-hidden="true" />
+            <header className="sheet-header">
+              <h2 id="sheet-title">当前调整与恢复</h2>
+              <button aria-label="关闭当前调整与恢复" onClick={close}>
+                <Icon name="close" />
+              </button>
+            </header>
+            <div className="sheet-body">
+              <dl className="recovery-summary">
+                <div>
+                  <dt>本次想听</dt>
+                  <dd>
+                    {[
+                      freshLabel(p.freshness),
+                      ...p.positiveTagIds.map(tagLabel),
+                    ].join(" · ")}
+                  </dd>
+                </div>
+                <div>
+                  <dt>少推</dt>
+                  <dd>
+                    {p.negativeTargets.map(targetLabel).join("、") || "暂无"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>临时收听</dt>
+                  <dd>
+                    {state.protection === "off"
+                      ? "关闭"
+                      : state.protection === "review_required"
+                        ? "仍开启，待确认"
+                        : "开启"}
+                  </dd>
+                </div>
+              </dl>
+              <div className="recovery-actions">
+                <button
+                  disabled={
+                    !last?.afterPatch ||
+                    last.dirtyFields.some(
+                      (f) => state.fieldVersions[f] !== last.fieldVersions?.[f],
+                    )
+                  }
+                  onClick={() => doUndo(last?.operationId)}
+                >
+                  撤销上次调整
+                </button>
+                <button
+                  disabled={state.sessionStarted === null}
+                  onClick={() => {
+                    const s = clone(state);
+                    s.session = clone(catalog.initialSessionOverride);
+                    s.sessionStarted = null;
+                    s.revision++;
+                    for (const f of [
+                      "freshness",
+                      "positiveTagIds",
+                      "negativeTargets",
+                    ] as const)
+                      s.fieldVersions[f] = s.revision;
+                    s.requestId = crypto.randomUUID();
+                    update(refresh(s));
+                    setMessage("已恢复长期偏好。");
+                  }}
+                >
+                  结束本次调整
+                </button>
+                <button onClick={() => open("manage")}>已保存偏好</button>
+              </div>
+
+              {message && (
+                <p role="status" className="notice">
+                  {message}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
         {draft && showAnnotations && !preview && (
           <Annotations
             state={state}
@@ -1023,6 +1104,7 @@ export default function Demo({
               <h2 id="sheet-title">
                 {
                   {
+                    recovery: "当前调整与恢复",
                     root: "调整推荐偏好",
                     want: "本次想听",
                     negative: "不想听",
@@ -1581,7 +1663,7 @@ export default function Demo({
               <button onClick={back}>
                 {panel === "root"
                   ? "取消"
-                  : panel === "manage"
+                  : panel === "manage" && !manageFromRecovery.current
                     ? "关闭"
                     : "返回"}
               </button>

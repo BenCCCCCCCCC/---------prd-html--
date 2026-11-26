@@ -18,7 +18,7 @@ test("B31 approved candidate source exact, history preserved, clean reader shell
   );
   await page.goto("/");
   await expect(page.locator(".document-meta")).toContainText(
-    "PRD v0.6 · 原型 v0.3.3",
+    "PRD v0.6 · 原型 v0.3.4",
   );
   await expect(page.locator(".reader-page")).not.toContainText(
     /Batch|NOT_RUN|负责人待复核|原文结束|面试|简历|ERR_BLOCKED|90秒/,

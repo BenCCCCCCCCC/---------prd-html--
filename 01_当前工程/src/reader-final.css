@@ -1,4 +1,41 @@
-/* Batch 3.2: document-only disclosure and review metadata. Demo styles stay frozen. */
+@media screen {
+  .document-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--s8) var(--s16);
+    margin-bottom: var(--s12);
+  }
+  .document-title-row h1 {
+    margin: 0;
+  }
+  .prototype-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s8);
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    color: var(--onPrimary);
+    background: var(--primary);
+    border-radius: var(--radius-button);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .prototype-cta svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .prototype-cta:hover {
+    background: var(--selectedText);
+    color: var(--onPrimary);
+  }
+}
+@media print {
+  .prototype-cta {
+    display: none;
+  }
+}
 .reader-page .document-meta {
   margin-bottom: 0.5rem;
 }

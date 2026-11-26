@@ -13,12 +13,12 @@ test.use({ channel: "chrome" });
 async function capture(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
   // Candidate application regression baseline; owner design approval is separate.
-  await expect(page).toHaveScreenshot(["v0.3.3", name], {
+  await expect(page).toHaveScreenshot(["v0.3.4", name], {
     animations: "disabled",
   });
-  await mkdir("artifacts/copy-review/screens", { recursive: true });
+  await mkdir("artifacts/prototype-034/screens", { recursive: true });
   await page.screenshot({
-    path: `artifacts/copy-review/screens/${name}`,
+    path: `artifacts/prototype-034/screens/${name}`,
     animations: "disabled",
   });
   await noOverflow(page);
@@ -63,9 +63,13 @@ for (const [width, height] of [
       }),
     );
     await capture(page, `demo-player-${width}.png`);
+    await page.getByRole("button", { name: "当前调整与恢复" }).click();
+    await capture(page, `recovery-sheet-${width}.png`);
+    await page.getByRole("button", { name: "关闭当前调整与恢复" }).click();
+
     if (width === 320 || width === 768)
       await page.screenshot({
-        path: `artifacts/copy-review/screens/case-demo-${width}.png`,
+        path: `artifacts/prototype-034/screens/case-demo-${width}.png`,
       });
     await page
       .getByRole("button", { name: "调整推荐偏好", exact: true })

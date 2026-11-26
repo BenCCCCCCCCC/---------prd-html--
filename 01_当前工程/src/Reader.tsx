@@ -6,6 +6,7 @@ import original from "../docs/PRD_v0.6.md?raw";
 import originalUrl from "../docs/PRD_v0.6.md?url";
 import sourceUrl from "../docs/SOURCES_v0.6.md?url&no-inline";
 import flowUrl from "../design/flow_roles.png";
+import { Icon } from "./components";
 import { version } from "../package.json";
 
 export const sections = original
@@ -51,7 +52,9 @@ function PrdMarkdown({ body, title }: { body: string; title: string }) {
         a: ({ href, children }) => (
           <a
             href={href === "SOURCES_v0.6.md" ? sourceUrl : href}
-            download={href === "SOURCES_v0.6.md" ? "SOURCES_v0.6.md" : undefined}
+            download={
+              href === "SOURCES_v0.6.md" ? "SOURCES_v0.6.md" : undefined
+            }
           >
             {children}
           </a>
@@ -193,7 +196,12 @@ export default function Reader() {
         </aside>
         <div className="reading-content">
           <header className="document-title">
-            <h1>网易云音乐｜推荐控制链路优化</h1>
+            <div className="document-title-row">
+              <h1>网易云音乐｜推荐控制链路优化</h1>
+              <Link className="prototype-cta" to="/demo">
+                体验交互原型 <Icon name="arrow" />
+              </Link>
+            </div>
             <p className="document-subtitle">产品需求文档与交互原型</p>
             <p className="document-meta">
               PRD v0.6 · 原型 v{version} · 2026-11-26

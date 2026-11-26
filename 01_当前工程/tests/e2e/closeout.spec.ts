@@ -111,10 +111,22 @@ test("closeout toast expiry preserves persistent undo, success cannot be repeate
   await page.clock.fastForward(10001);
   await expect(page.locator(".product-feedback")).toHaveCount(0);
   await page.getByText("当前调整与恢复", { exact: true }).click();
+  const recovery = page.getByRole("dialog", { name: "当前调整与恢复" });
+  await expect(recovery).toBeVisible();
+  await recovery.getByRole("button", { name: "已保存偏好" }).click();
+  await page.getByRole("button", { name: "返回", exact: true }).click();
+  await expect(recovery).toBeVisible();
   await expect(button(page, "撤销上次调整")).toBeEnabled();
   await button(page, "撤销上次调整").click();
   expect((await getState(page)).session.positiveTagIds).toBeNull();
   await expect(button(page, "撤销上次调整")).toBeDisabled();
+  await expect(recovery.getByRole("status")).toContainText("已撤销");
+  await page.keyboard.press("Escape");
+  await expect(recovery).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "当前调整与恢复" }),
+  ).toBeFocused();
+
   await expect(page.locator(".product-feedback")).toContainText(
     "已撤销本轮调整",
   );
@@ -278,9 +290,7 @@ test("closeout AI equal values and null have distinct honest copy", async ({
   await button(page, "用一句话调整（实验）").click();
   await page.getByLabel("描述这次想听什么").fill("想听民谣");
   await button(page, "预览设置").click();
-  await expect(page.locator(".candidate-diff")).toContainText(
-    "保持不变",
-  );
+  await expect(page.locator(".candidate-diff")).toContainText("保持不变");
   await expect(page.locator(".candidate-diff")).toContainText("与当前设置一致");
   const revision = (await getState(page)).revision;
   await button(page, "添加到本次设置").click();

@@ -40,7 +40,7 @@ const targets: Record<string, string> = {
   "discard-prompt": ".sheet-body",
   receipt: ".product-feedback",
   undo: ".feedback-actions",
-  "persistent-undo": ".current-state summary",
+  "persistent-undo": ".recovery-trigger",
   "receipt-terminal": ".feedback-copy",
   "failed-save-state": ".feedback-copy",
   "failed-protection": ".feedback-copy p",
