@@ -98,9 +98,9 @@ test("Batch3 actual PRD original and reference ZIP downloads", async ({
 }) => {
   await page.goto("/");
   for (const [name, file] of [
-    ["下载正文（MD）", "docs/PRD_v0.6.md"],
-    ["下载正文（Word）", "public/documents/PRD_v0.6_需求评审稿.docx"],
-    ["下载正文（PDF）", "public/documents/PRD_v0.6_需求评审稿.pdf"],
+    ["下载 Markdown", "docs/PRD_v0.6.md"],
+    ["下载 Word", "public/documents/PRD_v0.6_需求评审稿.docx"],
+    ["下载 PDF", "public/documents/PRD_v0.6_需求评审稿.pdf"],
   ]) {
     const link = page.getByRole("link", { name, exact: true });
     expect(await link.getAttribute("href")).not.toMatch(/F:|chatgpt|sandbox:/i);
@@ -231,12 +231,12 @@ test("Batch3 route navigation keeps dirty draft and session clock while clearing
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "关闭并放弃草稿" }).click();
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("想探索一下民谣");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(
-    page.getByRole("heading", { name: "已识别 · 请核对候选", exact: true }),
+    page.getByRole("heading", { name: "请确认以下设置", exact: true }),
   ).toBeVisible();
   await page.evaluate(() => {
     location.hash = "#/?section=13";

@@ -236,7 +236,7 @@ export default function Demo({
   const last = state.operations.at(-1);
   const protectedText =
     state.protection === "review_required"
-      ? "已到提醒时间，当前仍不用于长期推荐。"
+      ? "临时收听仍开启"
       : state.protection === "active"
         ? "临时收听中 · 普通收听不用于长期推荐"
         : "临时收听未开启";
@@ -458,8 +458,8 @@ export default function Demo({
     setMessage(
       candidate.scopeSuggestion !== null ||
         candidate.isolationSuggestion !== null
-        ? "范围/保护仅为建议，请到影响范围手动选择；当前未自动改变。"
-        : "候选已进入草稿，尚未应用。",
+        ? "如需更改保存期限或临时收听，请到“影响范围”设置。"
+        : "已添加到本次设置，确认后生效。",
     );
   }
   function protection(on: boolean) {
@@ -469,9 +469,7 @@ export default function Demo({
     s.fieldVersions.protection = s.revision;
     update(s);
     setMessage(
-      on
-        ? "临时收听已开启。"
-        : "已关闭，仅后续普通收听恢复参与推荐；已隔离片段不回填。",
+      on ? "临时收听已开启。" : "临时收听已关闭，新的普通收听将用于长期推荐。",
     );
   }
   const draftFields = draft ? dirty(draft, state) : [];
@@ -500,7 +498,7 @@ export default function Demo({
           "影响范围",
           (draft.scope === "session" ? "仅本次" : "长期偏好") +
             " · " +
-            (draft.protection ? "临时保护开启" : "临时保护关闭"),
+            (draft.protection ? "临时收听开启" : "临时收听关闭"),
           "impact",
         ],
       ]
@@ -525,7 +523,7 @@ export default function Demo({
             显示标注
           </label>
           {state.aiEnabled && (
-            <button onClick={() => open("ai")}>AI 实验 · 本地解析</button>
+            <button onClick={() => open("ai")}>用一句话调整（实验）</button>
           )}
         </header>
       )}
@@ -549,7 +547,6 @@ export default function Demo({
           )}
           {state.protection === "review_required" && (
             <div className="reminder">
-              <p>保护继续，直到你明确选择。</p>
               <div className="actions">
                 <button
                   onClick={() => {
@@ -580,13 +577,13 @@ export default function Demo({
             <div className="queue">
               <div className="queue-title">
                 <h2>推荐队列</h2>
-                <button onClick={() => open()}>调整本次推荐偏好</button>
+                <button onClick={() => open()}>调整推荐偏好</button>
               </div>
               <p className="helper">排序只作用于自动推荐，当前歌不被打断。</p>
               {state.queue.length === 0 ? (
                 <div className="empty">
-                  <h3>当前没有可用结果</h3>
-                  <p>保留全部强约束与当前播放；没有放宽黑名单。</p>
+                  <h3>暂无符合设置的推荐</h3>
+                  <p>保留当前歌曲。</p>
                   <button onClick={() => update(refresh(state))}>
                     恢复正常候选池
                   </button>
@@ -621,7 +618,7 @@ export default function Demo({
                 tabIndex={0}
               >
                 {state.refreshStatus === "failed" && (
-                  <strong>设置已保存，推荐尚未刷新。</strong>
+                  <strong>偏好已保存，推荐刷新失败。</strong>
                 )}
                 {receipt &&
                   (state.refreshStatus !== "failed" ||
@@ -703,9 +700,7 @@ export default function Demo({
                         s.fieldVersions[f] = s.revision;
                       s.requestId = crypto.randomUUID();
                       update(refresh(s));
-                      setMessage(
-                        "本次调整已结束，恢复项目长期偏好；临时保护状态不变。",
-                      );
+                      setMessage("已恢复长期偏好。");
                     }}
                   >
                     结束本次调整
@@ -1031,10 +1026,10 @@ export default function Demo({
                     root: "调整推荐偏好",
                     want: "本次想听",
                     negative: "不想听",
-                    impact: "这次偏好调整影响多久？",
-                    ai: "AI 建议草稿（实验）",
+                    impact: "影响范围",
+                    ai: "描述想听的音乐",
                     manage: "已保存偏好",
-                    promote: "确认长期保存差异",
+                    promote: "确认长期保存",
                     discard: "放弃本轮未提交修改？",
                   }[panel]
                 }
@@ -1050,7 +1045,7 @@ export default function Demo({
               {panel === "root" && (
                 <>
                   {!!draftFields.length && (
-                    <p className="helper draft-status">草稿待确认</p>
+                    <p className="helper draft-status">待确认</p>
                   )}
                   {rootRows.map(([title, summary, next]) => (
                     <button
@@ -1108,22 +1103,20 @@ export default function Demo({
                     <p className="helper">
                       熟悉已知方向，或探索新内容；不等于随机。
                     </p>
-                    <p className="helper">
-                      方向是软偏好，不保证只出现选中标签。
-                    </p>
+                    <p className="helper">优先推荐选中的方向。</p>
                   </details>
                 </>
               )}
               {panel === "negative" && (
                 <>
                   <p>
-                    会减少出现机会，<strong>仍可能遇到。</strong>
+                    减少推荐，<strong>仍可能出现。</strong>
                   </p>
                   <p className="helper">
-                    对象绑定打开时的歌曲：{displayTrack(draft.track).title}
+                    正在设置的歌曲：{displayTrack(draft.track).title}
                   </p>
                   <fieldset>
-                    <legend>本次新增一个少推对象</legend>
+                    <legend>选择少推对象</legend>
                     {(
                       [
                         { kind: "track", id: draft.track.id },
@@ -1158,10 +1151,10 @@ export default function Demo({
                     ))}
                   </fieldset>
                   <button onClick={() => edit({ negativePatch: [] })}>
-                    清空当前范围少推项
+                    清空此范围的少推设置
                   </button>
                   <details className="blacklist">
-                    <summary>黑名单 · 只读示例</summary>
+                    <summary>黑名单（示例）</summary>
                     <p>
                       强屏蔽：{catalog.seededTrackBlacklist.join("、")} /{" "}
                       {catalog.seededArtistBlacklist.join("、")}{" "}
@@ -1173,7 +1166,7 @@ export default function Demo({
               {panel === "impact" && (
                 <>
                   <fieldset>
-                    <legend>这轮明确调整，保存多久？</legend>
+                    <legend>偏好保存多久？</legend>
                     {(["session", "long_term"] as Scope[]).map((scope) => (
                       <label className="radio-row" key={scope}>
                         <input
@@ -1186,8 +1179,8 @@ export default function Demo({
                           {scope === "session" ? "仅本次" : "长期偏好"}
                           <small>
                             {scope === "session"
-                              ? "只保存这轮调整；不自动阻止普通听歌学习。"
-                              : "只长期保存本轮明确修改的字段。"}
+                              ? "本次结束后，恢复原来的长期偏好。"
+                              : "将本次修改用于之后的推荐。"}
                           </small>
                         </span>
                       </label>
@@ -1213,23 +1206,23 @@ export default function Demo({
                         checked={draft.protection}
                         onChange={(e) => edit({ protection: e.target.checked })}
                       />
-                      <strong>本次听歌不影响长期推荐</strong>
+                      <strong>临时收听</strong>
                     </label>
                     <p>
-                      开启后，本设备的普通播放、时长和跳过不用于长期推荐。收藏等主动操作仍会保留。
+                      开启后，本设备的普通播放、收听时长和跳过不用于长期推荐。收藏等操作照常保存。
                     </p>
                   </div>
                   <details className="impact-summary">
-                    <summary>本轮选择说明</summary>
+                    <summary>设置摘要</summary>
                     <p>
                       {draft.scope === "session"
-                        ? "显式设置仅本次保存。"
-                        : "本轮明确选择会长期保存。"}
+                        ? "偏好仅在本次收听生效。"
+                        : "本次修改将保存为长期偏好。"}
                       {draft.protection
-                        ? "普通收听受到保护。"
-                        : "普通收听仍可能影响长期推荐。"}
+                        ? "本设备的普通收听不用于长期推荐。"
+                        : "普通收听照常参与长期推荐。"}
                     </p>
-                    <small>开关只改草稿，确认调整后才生效。</small>
+                    <small>点击“确认调整”后生效。</small>
                   </details>
                 </>
               )}
@@ -1251,15 +1244,11 @@ export default function Demo({
                   </ul>
                 </>
               )}
-              {panel === "discard" && (
-                <p>
-                  进入长期管理需先放弃这份草稿；默认保留，管理提交是独立事务。
-                </p>
-              )}
+              {panel === "discard" && <p>进入已保存偏好会放弃本次修改。</p>}
               {panel === "manage" && (
                 <>
                   <p className="helper">
-                    仅管理本项目的长期设置，不删除平台画像、红心或黑名单。
+                    这里管理已保存的推荐设置。收藏和黑名单单独保留。
                   </p>
                   <div className="saved-row">
                     <span>
@@ -1302,7 +1291,7 @@ export default function Demo({
                       <p>暂无已保存标签或少推项。</p>
                     )}
                   <button onClick={() => setRemove({ field: "all" })}>
-                    清空本项目长期偏好
+                    清空已保存偏好
                   </button>
                   {remove && (
                     <div className="notice">
@@ -1365,7 +1354,7 @@ export default function Demo({
                   />
                   <p className="helper">
                     {[...input].length} / {config.ai.maxInputUnicodeCodePoints}{" "}
-                    Unicode 字符 · 只支持有限字典
+                    字
                   </p>
                   <div className="examples">
                     {["想探索一下民谣", "少推当前音乐人", "这周少推摇滚"].map(
@@ -1388,7 +1377,7 @@ export default function Demo({
                     disabled={parseState === "parsing"}
                     onClick={runParse}
                   >
-                    {parseState === "parsing" ? "本地解析中…" : "生成候选预览"}
+                    {parseState === "parsing" ? "本地解析中…" : "预览设置"}
                   </button>
                   {parseState === "parsing" && (
                     <button
@@ -1415,7 +1404,7 @@ export default function Demo({
                     <div className="candidate">
                       <h3>
                         {candidate.status === "ready"
-                          ? "已识别 · 请核对候选"
+                          ? "请确认以下设置"
                           : candidate.status === "needs_clarification"
                             ? "需要确认"
                             : "暂不支持"}
@@ -1426,7 +1415,7 @@ export default function Demo({
                             <p>
                               新鲜程度：{freshLabel(draft.value.freshness)} →{" "}
                               {candidate.patch.freshness === null
-                                ? "未提及，保持不变"
+                                ? "保持不变"
                                 : candidate.patch.freshness ===
                                     draft.value.freshness
                                   ? "与当前设置一致"
@@ -1439,7 +1428,7 @@ export default function Demo({
                                 .join("、") || "不限方向"}{" "}
                               →{" "}
                               {candidate.patch.positiveTagIds === null
-                                ? "未提及，保持不变"
+                                ? "保持不变"
                                 : candidate.patch.positiveTagIds.length ===
                                       draft.value.positiveTagIds.length &&
                                     candidate.patch.positiveTagIds.every((id) =>
@@ -1450,7 +1439,7 @@ export default function Demo({
                                       .map(tagLabel)
                                       .join("、") || "明确清空"}
                             </p>
-                            <small>采用只进入草稿，最终确认后才生效。</small>
+                            <small>添加后仍可修改，确认调整后生效。</small>
                           </div>
                           <FreshnessControl
                             name="candidate-freshness"
@@ -1544,9 +1533,6 @@ export default function Demo({
                                 ? "开启（请手动选择）"
                                 : "关闭（请手动选择）"}
                           </p>
-                          <p className="helper">
-                            未识别内容：无。方向为软偏好；条件不会静默放宽。
-                          </p>
                           {!candidateValid(candidate) && (
                             <p role="alert">
                               候选超过上限或存在冲突，请修改后采用。
@@ -1629,7 +1615,7 @@ export default function Demo({
                   }
                   onClick={adoptCandidate}
                 >
-                  采用到草稿
+                  添加到本次设置
                 </button>
               ) : panel === "manage" ? null : (
                 <button className="primary" onClick={() => setPanel("root")}>

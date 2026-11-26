@@ -8,21 +8,17 @@ import {
   notes,
   noOverflow,
 } from "../helpers";
+test.use({ channel: "chrome" });
+
 async function capture(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
   // Candidate application regression baseline; owner design approval is separate.
-  await expect(page).toHaveScreenshot(
-    [
-      name.startsWith("reader-") ? "batch3-2-document" : "batch3-1-candidate",
-      name,
-    ],
-    {
-      animations: "disabled",
-    },
-  );
-  await mkdir("artifacts/batch3-2/regression-screenshots", { recursive: true });
+  await expect(page).toHaveScreenshot(["v0.3.3", name], {
+    animations: "disabled",
+  });
+  await mkdir("artifacts/copy-review/screens", { recursive: true });
   await page.screenshot({
-    path: `artifacts/batch3-2/regression-screenshots/${name}`,
+    path: `artifacts/copy-review/screens/${name}`,
     animations: "disabled",
   });
   await noOverflow(page);
@@ -69,10 +65,10 @@ for (const [width, height] of [
     await capture(page, `demo-player-${width}.png`);
     if (width === 320 || width === 768)
       await page.screenshot({
-        path: `artifacts/batch3-2/regression-screenshots/case-demo-${width}.png`,
+        path: `artifacts/copy-review/screens/case-demo-${width}.png`,
       });
     await page
-      .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+      .getByRole("button", { name: "调整推荐偏好", exact: true })
       .click();
     await capture(page, `sheet-root-default-${width}.png`);
     await page.getByRole("button", { name: "取消", exact: true }).click();
@@ -83,7 +79,7 @@ for (const [width, height] of [
     await capture(page, `impact-session-off-${width}.png`);
     await page.getByRole("switch").check();
     await capture(page, `impact-session-on-${width}.png`);
-    await page.getByRole("radio", { name: /长期偏好/ }).check();
+    await page.getByRole("radio", { name: /^长期偏好/ }).check();
     await capture(page, `impact-longterm-on-${width}.png`);
     await page.getByRole("switch").uncheck();
     await capture(page, `impact-longterm-off-${width}.png`);
@@ -115,15 +111,15 @@ for (const [width, height] of [
     ).toBeInViewport();
     await capture(page, `negative-artist-applied-${width}.png`);
     for (const [input, status, suffix] of [
-      ["想探索一下民谣", "已识别 · 请核对候选", "ready"],
+      ["想探索一下民谣", "请确认以下设置", "ready"],
       ["这周少推摇滚", "需要确认", "needs-clarification"],
       ["想听爵士", "暂不支持", "unsupported"],
     ] as const) {
       await page
-        .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+        .getByRole("button", { name: "用一句话调整（实验）", exact: true })
         .click();
       await page.getByLabel("描述这次想听什么").fill(input);
-      await page.getByRole("button", { name: "生成候选预览" }).click();
+      await page.getByRole("button", { name: "预览设置" }).click();
       await expect(
         page.getByRole("heading", { name: status, exact: true }),
       ).toBeVisible();

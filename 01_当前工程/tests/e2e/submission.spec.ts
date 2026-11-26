@@ -18,17 +18,21 @@ test("B31 approved candidate source exact, history preserved, clean reader shell
   );
   await page.goto("/");
   await expect(page.locator(".document-meta")).toContainText(
-    "PRD v0.6 · 原型 v0.3.2",
+    "PRD v0.6 · 原型 v0.3.3",
   );
   await expect(page.locator(".reader-page")).not.toContainText(
     /Batch|NOT_RUN|负责人待复核|原文结束|面试|简历|ERR_BLOCKED|90秒/,
   );
-  await expect(page.locator("#section-03")).toContainText("尚未校准");
+  await expect(page.locator("#section-03")).toContainText("后续用真实数据校准");
   await expect(page.locator("#section-05")).toContainText(
-    "主竞品为QQ音乐、Apple Music",
+    "QQ 音乐和 Apple Music 作为主要竞品",
   );
-  await expect(page.locator("#section-13")).toContainText("本地规则解析");
-  await expect(page.locator("#section-12")).toContainText("尚未定义");
+  await expect(page.locator("#section-13")).toContainText(
+    "本地规则将描述转成可编辑的设置",
+  );
+  await expect(page.locator("#section-12")).toContainText(
+    "是否同时收起错误详情",
+  );
   await expect(page.locator("#section-19 tbody tr")).toHaveCount(7);
 });
 
@@ -53,7 +57,7 @@ test("B31 shared display identity across player queue negative snapshot and AI c
   await expect(page.locator(".mini-player")).toHaveCount(0);
   await page.getByRole("button", { name: "更多：快捷少推" }).click();
   await expect(page.locator(".sheet-body")).toContainText(
-    "对象绑定打开时的歌曲：牵丝戏",
+    "正在设置的歌曲：牵丝戏",
   );
   await expect(
     page.getByRole("radio", { name: /少推音乐人/ }),
@@ -64,11 +68,11 @@ test("B31 shared display identity across player queue negative snapshot and AI c
     { kind: "track", id: "T01" },
   ]);
   await page.getByRole("button", { name: "撤销", exact: true }).click();
-  await page.getByRole("button", { name: "AI 实验 · 本地解析" }).click();
+  await page.getByRole("button", { name: "用一句话调整（实验）" }).click();
   await page.getByLabel("描述这次想听什么").fill("少推当前音乐人");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(page.locator(".candidate")).toContainText("Aki阿杰 / 银临");
-  await page.getByRole("button", { name: "采用到草稿" }).click();
+  await page.getByRole("button", { name: "添加到本次设置" }).click();
   expect((await getState(page)).session.negativeTargets).toEqual([]);
   await page.getByRole("button", { name: "关闭并放弃草稿" }).click();
   await page.getByRole("button", { name: "下一首模拟歌曲" }).click();
@@ -116,7 +120,7 @@ for (const [width, height] of [
       expect(after.protection).toBe(before.protection);
       await page.screenshot({ path: `${dir}/player.png` });
       await page
-        .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+        .getByRole("button", { name: "调整推荐偏好", exact: true })
         .click();
       const annotations = page.getByRole("complementary", {
         name: "研发规则标注",
@@ -141,7 +145,7 @@ for (const [width, height] of [
       await page.screenshot({ path: `${dir}/root.png` });
       if (width < 1100) await annotations.locator("summary").click();
       await page.getByRole("button", { name: /影响范围/ }).click();
-      await page.getByRole("radio", { name: /长期偏好/ }).check();
+      await page.getByRole("radio", { name: /^长期偏好/ }).check();
       await page.getByRole("switch").check();
       if (width < 1100) await annotations.locator("summary").click();
       await expect(annotations).toContainText("长期偏好");

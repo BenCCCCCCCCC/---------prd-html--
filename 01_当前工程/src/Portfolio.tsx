@@ -36,7 +36,7 @@ export function DecisionCard({
         <strong>代价</strong> {d.tradeoff}
       </p>
       <details>
-        <summary>为什么没有选 A / C</summary>
+        <summary>其他方案</summary>
         {d.options
           .filter((o) => o.id !== d.selectedOption)
           .map((o) => (
@@ -50,7 +50,7 @@ export function DecisionCard({
           ))}
       </details>
       <p className="validation">
-        <strong>怎样验证 / 反转条件</strong>
+        <strong>验证与调整条件</strong>
         <br />
         {d.validation}
       </p>
@@ -80,31 +80,25 @@ export default function Portfolio() {
       <main className="case-container">
         <section className="hero" id="case">
           <div className="hero-copy">
-            <p className="eyebrow">
-              AI Product / Recommendation Control / Concept Prototype
-            </p>
+            <p className="eyebrow">网易云音乐 · 推荐体验优化</p>
             <h1>
-              推荐可以懂你，
+              让推荐更符合
               <br />
-              <span>也应该听你调整</span>
+              <span>此刻想听的音乐</span>
             </h1>
             <p className="hero-description">
-              让用户说明“这次想听什么、不要什么、影响多久”，且可以修正和撤销。
+              推荐不合适时，用户可以直接选择想听的方向、减少某类内容，或临时替别人放歌。
             </p>
-            <p className="role">个人产品概念 / 产品策略、交互与 AI 边界设计</p>
+            <p className="role">个人项目 · 需求分析与交互设计</p>
             <div className="hero-actions">
               <Link className="primary" to="/demo">
-                体验 3 分钟 Demo <Icon name="arrow" />
+                体验交互原型 <Icon name="arrow" />
               </Link>
               <a className="secondary-link" href="#/overview#decisions">
                 查看产品决策 ↓
               </a>
             </div>
-            <p className="honesty">
-              无真实问卷原始数据 · 未接真实账号/模型
-              <br />
-              没有上线业务结果 · 非网易官方项目
-            </p>
+            <p className="honesty">个人概念原型，使用本地模拟数据。</p>
             <div className="hero-index">
               <span>01 显式控制</span>
               <span>02 临时保护</span>
@@ -121,21 +115,21 @@ export default function Portfolio() {
         </section>
         <div className="evidence-strip">
           <div>
-            <span>FACT</span>课程作业与老师反馈
+            <span>依据</span>产品观察与课程反馈
           </div>
           <div>
-            <span>INFERENCE</span>控制入口需要聚合
+            <span>方案</span>在播放时调整推荐
           </div>
           <div>
-            <span>HYPOTHESIS</span>需求与业务效果待验证
+            <span>待验证</span>设置用时与收听效果
           </div>
           <div>
-            <span>SIMULATION</span>曲库、排序与事件
+            <span>原型</span>本地曲库与模拟排序
           </div>
         </div>
-        <Section id="decisions" no="01" title="三个决定，让控制变得具体。">
+        <Section id="decisions" no="01" title="关键设计">
           <p className="section-intro">
-            没有重做推荐算法。我先回答三个更接近用户的问题：在哪里调、影响什么、由谁确认。
+            用户可以在播放时调整推荐，选择设置的保存期限，并撤销刚刚的操作。
           </p>
           <div className="decision-grid" data-testid="quick-decisions">
             {decisions.quickScanDecisionIds.map((id) => (
@@ -147,44 +141,36 @@ export default function Portfolio() {
             ))}
           </div>
         </Section>
-        <Section id="evidence" no="02" title="从现象到决策，不跳过证据边界。">
+        <Section id="evidence" no="02" title="用户问题与需求">
           <div className="evidence-flow">
             <article>
-              <span>现象 / FACT</span>
+              <span>产品观察</span>
               <h3>入口分散，纠偏路径不连续</h3>
-              <p>
-                课程作业与原型复盘记录了控制入口分散。它能支持发现性问题，不能证明当前每个版本仍相同。
-              </p>
+              <p>早期产品观察中，风格推荐、歌曲反馈和黑名单位于不同入口。</p>
             </article>
             <article>
-              <span>机制 / INFERENCE</span>
+              <span>可能原因</span>
               <h3>“找不到”与“调了无效”不同</h3>
-              <p>
-                短期意图、长期偏好、临时情境可能混在一起；版权、候选池与兴趣变化也是替代解释。
-              </p>
+              <p>分别观察用户能否找到设置，以及调整后能否听到想听的音乐。</p>
             </article>
             <article>
-              <span>决策 / HYPOTHESIS</span>
+              <span>设计选择</span>
               <h3>先让意图可表达、可纠正</h3>
               <p>
-                R03 聚合设置，R04
-                隔离普通行为；分别检验发现、理解与结果，不能只看入口点击。
+                在播放页集中设置偏好。临时替人放歌时，可以单独打开临时收听。
               </p>
             </article>
           </div>
           <div className="two-column">
             <div>
-              <h3>频率不等于需求类型</h3>
+              <h3>按收听习惯招募用户</h3>
+              <p>记录过去 28 天从推荐开始播放的天数，再区分每次收听的时长。</p>
               <p>
-                28 个完整自然日内推荐活跃 ≥16 天、4–15 天、1–3 天、0
-                天分层；不足窗口记“观察不足”。这些是初始招募口径，未经真实数据校准。
-              </p>
-              <p>
-                强度看全部音乐活跃日平均实际分钟数；新老程度不代替控制熟练度。推荐依赖保留分子、分母与来源。
+                例如，每天只听十分钟的通勤者和偶尔连续听几小时的人，可能需要不同的纠偏方式。
               </p>
             </div>
             <div>
-              <h3>用任务交叉，而不是虚构人物卡</h3>
+              <h3>四个测试情境</h3>
               <ul>
                 <li>高频短时 × 精准偏好：调整是否比跳歌更费事？</li>
                 <li>低频长时 × 熟练探索：能否覆盖本轮任务？</li>
@@ -194,23 +180,17 @@ export default function Portfolio() {
             </div>
           </div>
         </Section>
-        <Section
-          id="industry"
-          no="03"
-          title="行业已有自然语言，差异在控制权限。"
-        >
+        <Section id="industry" no="03" title="竞品分析与设计启发">
           <p className="section-intro">
-            课程时期的 QQ 音乐、Apple Music
-            与网易云实机观察，保留为历史输入。以下是启动包记录的 2026
-            后续行业复核，不是本项目用户研究。
+            课程观察和 2026 年 9 月整理的公开资料提供了以下设计参考。
           </p>
           <div className="industry-list">
             <article>
               <span>SPOTIFY / 2026</span>
               <h3>Taste Profile Beta 与对象排除</h3>
               <p>
-                包内复核记录：已开放地区的文字偏好调整进入产品实验。排除曲目/歌单时需区分播放上下文；R07
-                不宣称行业首创。
+                Spotify
+                在部分地区试验文字偏好设置，还允许按播放情境排除曲目或歌单对品味档案的影响。
               </p>
               <a href="https://support.spotify.com/nz/article/your-taste-profile/">
                 [S06] Taste Profile
@@ -222,10 +202,10 @@ export default function Portfolio() {
             </article>
             <article>
               <span>APPLE / LISTENING HISTORY</span>
-              <h3>临时隔离具有行业可行性</h3>
+              <h3>按场景选择是否使用收听历史</h3>
               <p>
-                Use Listening History 与 Focus
-                场景为临时收听提供参考；不能据此证明网易云用户需要相同交互。
+                Apple Music
+                的收听历史设置可以结合专注模式使用，给临时收听的场景切换提供了参考。
               </p>
               <a href="https://support.apple.com/en-in/guide/music/musf7da17c25/mac">
                 [S08] Apple 支持
@@ -235,25 +215,23 @@ export default function Portfolio() {
               <span>NETEASE / 2026 RESEARCH</span>
               <h3>Melo / Muse Mix：生产实践的启发</h3>
               <p>
-                启动包收录的研究描述自然语言推荐生产实践。这里仅借鉴固定步骤、实体
-                grounding、明确失败与修复；R07
-                聚焦控制层和权限预览，不生成完整歌单。
+                Melo
+                的自然语言推荐研究启发了原型的处理方式：先将描述对应到已有标签，再让用户核对和修正。
               </p>
               <a href="https://arxiv.org/abs/2607.23718">[S25] Melo 论文</a>
             </article>
           </div>
           <p className="source-note">
-            来源为已批准启动包的研究快照，实时页面可用性与最新发布状态在公开发布审查前重核。NetEase
-            2026 H1 信息只作成熟业务背景，不证明本方案能提高收入或留存。
+            行业资料整理于 2026 年 9 月。
             <a href="https://ir.netease.com/news-releases/news-release-details/netease-announces-second-quarter-and-interim-2026-unaudited">
               [S26] 公司公开信息
             </a>
           </p>
         </Section>
-        <Section id="alternatives" no="04" title="采用什么，也说清放弃了什么。">
+        <Section id="alternatives" no="04" title="方案取舍">
           <p className="section-intro">
-            {decisions.terminology.designComparison}{" "}
-            是设计阶段比较。每项先看采用方案、理由和代价，再展开未采用或延后的方案；当前没有真实线上实验。
+            {decisions.terminology.designComparison}
+            记录了各方案的理由、代价和重新考虑的条件。
           </p>
           <div className="deep-decisions" data-testid="deep-decisions">
             {decisions.decisions.map((d) => (
@@ -269,7 +247,7 @@ export default function Portfolio() {
             ))}
           </div>
         </Section>
-        <Section id="core" no="05" title="保存多久，与学习什么，分开决定。">
+        <Section id="core" no="05" title="设置期限与临时收听">
           <div className="scope-matrix">
             {[
               [
@@ -295,7 +273,7 @@ export default function Portfolio() {
           </div>
           <div className="two-column">
             <div>
-              <h3>确定性执行层负责落地</h3>
+              <h3>保存设置与刷新推荐</h3>
               <p>
                 用户确认 → 偏好层校验版本与字段 → 应用设置 →
                 推荐侧刷新对应版本。刷新失败会单独提示，旧响应不会覆盖新设置；撤销只恢复相关字段。
@@ -308,11 +286,11 @@ export default function Portfolio() {
             <div>
               <h3>提醒到期，保护仍然继续</h3>
               <p>
-                暂停闲置 30 分钟或达到 4 小时，R03 本次覆盖结束；R04 进入
-                review_required，继续保护，直到明确继续或关闭。
+                暂停且 30 分钟无收听，或达到 4
+                小时时，本次偏好结束。临时收听会提醒用户，直到选择续期或关闭。
               </p>
               <p>
-                收藏等主动操作保留；关闭仅影响之后的片段，之前隔离的事件不会回填。这不是删除历史或模型遗忘。
+                收藏照常保存。关闭临时收听后，只有新的普通收听参与长期推荐。
               </p>
             </div>
           </div>
@@ -320,36 +298,34 @@ export default function Portfolio() {
             在 Demo 中验证四种组合 <Icon name="arrow" />
           </Link>
         </Section>
-        <Section id="ai" no="06" title="AI 先提议，用户再决定。">
+        <Section id="ai" no="06" title="用一句话调整推荐">
           <p className="section-intro">
-            AI 建议草稿（实验） · 本地规则模拟 · 不调用真实模型。独立关闭 R07
-            后，R03 / R04 仍可完整使用。
+            原型使用本地规则生成建议。用户可修改建议，也可随时回到手动设置。
           </p>
           <ol className="pipeline">
             {[
-              "输入：有限标签与上下文",
-              "解析：生成可编辑候选",
-              "校验：Schema / 字典 / 冲突 / 权限",
-              "采用：只进入手动草稿",
-              "确认：用户授予本轮执行意图",
+              "描述想听或少听的音乐",
+              "预览识别出的设置",
+              "检查标签与设置冲突",
+              "添加到本次设置",
+              "确认后生效",
             ].map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ol>
           <p>
-            识别不清就询问，超出能力就说明；范围和保护只是建议，未知标签不会偷偷映射。40
-            条公开合成用例与 6
-            条非法输出夹具用于代码回归，不是独立盲测或真实模型效果。
+            遇到歧义时请用户确认，保存期限和临时收听由用户手动选择。解析器使用
+            40 条合成用例和 6 条异常输出来检查规则。
           </p>
         </Section>
-        <Section id="validation" no="07" title="先检查做对，再验证是否有用。">
+        <Section id="validation" no="07" title="验证计划">
           <div className="validation-status">
             <div>
-              <span>规格状态</span>
-              <strong>已批准本地 Beta</strong>
+              <span>原型状态</span>
+              <strong>可在本地体验</strong>
             </div>
             <div>
-              <span>代码验证</span>
+              <span>早期原型回归</span>
               <strong>
                 {verification.unitPassed} 单元 / {verification.e2ePassed}{" "}
                 浏览器用例通过
@@ -360,7 +336,7 @@ export default function Portfolio() {
               <strong>尚未完成</strong>
             </div>
           </div>
-          <h3>四类风险，一起评估</h3>
+          <h3>需要验证的问题</h3>
           <div className="risk-grid">
             {[
               [
@@ -376,12 +352,12 @@ export default function Portfolio() {
               [
                 "Feasibility",
                 "状态与事件能否一致？",
-                "本地可验幂等、切片和降级，平台服务成本仍待研发核验。",
+                "检查重复提交、收听时长分段和失败重试。",
               ],
               [
                 "Viability",
                 "控制会否损害长期体验？",
-                "监测多样性、总收听与投入；不承诺商业收益。",
+                "监测多样性、总收听与投入；比较调整前后的长期体验。",
               ],
             ].map(([label, q, text]) => (
               <article key={label}>
@@ -391,36 +367,28 @@ export default function Portfolio() {
               </article>
             ))}
           </div>
-          <h3>A/B 对照实验：先过健康 Gate，再看效果</h3>
+          <h3>A/B 对照实验计划</h3>
           <ol className="gates">
             <li>检查埋点完整性、时间戳、assignment 与 exposure。</li>
             <li>验证分桶与随机化；SRM 异常先停止效果解读。</li>
             <li>先做 A/A 或最小事件链路验证。</li>
             <li>分层只用实验前特征，保留缺失与观察不足。</li>
-            <li>OEC、诊断、Guardrail 与数据质量并列；分母为零记 N/A。</li>
+            <li>对照主指标、推荐多样性和数据完整性，分母为零记 N/A。</li>
             <li>
-              每个灰度 ring 预设 pass / hold /
-              rollback。保护泄漏立即停止错误写入。
+              提前约定何时扩大、暂停或回退实验。发现隔离失效，立即停止错误写入。
             </li>
           </ol>
           <p>
-            本地尚未执行真实 A/B
-            对照实验。样本量需基线方差与最小业务差异，不能凭空填“每组十万”；点击与调整后指标也不能单独证明因果。
+            主指标按所有分组用户计算人均每日推荐有效收听时长，同时观察任务完成率。临时收听保护泄漏率必须为
+            0。
           </p>
         </Section>
-        <Section
-          id="reflection"
-          no="08"
-          title="一个可审查的原型，一组尚待验证的判断。"
-        >
+        <Section id="reflection" no="08" title="当前进展与下一步">
           <div className="two-column">
             <div>
-              <h3>已完成的交付对象</h3>
-              <p>
-                产品契约、方案取舍、可交互本地 Beta、合成数据与可重复验收。具体
-                PASS / FAIL 以同包 handback 和运行报告为准。
-              </p>
-              <h3>尚未证明</h3>
+              <h3>已完成</h3>
+              <p>已完成需求文档、交互原型和本地规则回归。</p>
+              <h3>待验证</h3>
               <p>
                 真实需求强度、真人理解成本、真实模型泛化、线上效果及网易内部集成可行性。
               </p>
@@ -428,16 +396,12 @@ export default function Portfolio() {
             <div>
               <h3>下一步</h3>
               <p>
-                先做 8
-                个席位的覆盖型任务测试，记录具体失败和经同意的原话；复测两种范围概念，再决定是否保留
-                R07。真实模型和公开发布分别审查授权。
+                计划邀请 8
+                人完成找入口、调整和撤销等任务，记录用时，并请他们解释两种设置各自的作用。
               </p>
-              <p>
-                R05 历史影响管理、R06 手势仍延后，不能因写入 PRD
-                就自动扩展首版。
-              </p>
+              <p>历史收听影响管理和手势入口将在后续评估。</p>
               <Link className="primary" to="/demo">
-                开始 3 分钟体验 <Icon name="arrow" />
+                打开交互原型 <Icon name="arrow" />
               </Link>
             </div>
           </div>
@@ -445,9 +409,7 @@ export default function Portfolio() {
       </main>
       <footer className="case-footer">
         <span>推荐，听你调整 / 2026 · Concept Prototype</span>
-        <p>
-          个人产品概念，非网易官方项目。合成曲库，无真实音频、账号、模型或上线业务结果。
-        </p>
+        <p>个人概念设计，非网易云音乐官方项目。</p>
       </footer>
     </>
   );

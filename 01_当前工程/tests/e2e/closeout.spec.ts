@@ -138,12 +138,12 @@ test("closeout old receipt targets its own operation after unrelated management 
   page,
 }) => {
   await naturalStart(page);
-  await button(page, "调整本次推荐偏好").click();
+  await button(page, "调整推荐偏好").click();
   await page.getByRole("button", { name: /本次想听/ }).click();
   await button(page, "民谣").click();
   await commit(page);
   const a = (await getState(page)).operations.at(-1).operationId;
-  await button(page, "调整本次推荐偏好").click();
+  await button(page, "调整推荐偏好").click();
   await button(page, "已保存偏好 →").click();
   await button(page, "恢复平衡").click();
   await button(page, "确认移除").click();
@@ -196,7 +196,7 @@ for (const [width, height] of sizes)
         await notes(page);
         await page.getByLabel("下次保存场景").selectOption("refresh");
         if (protection !== "off") {
-          await button(page, "调整本次推荐偏好").click();
+          await button(page, "调整推荐偏好").click();
           await page.getByRole("button", { name: /影响范围/ }).click();
           await page.getByRole("switch").check();
           await commit(page);
@@ -210,13 +210,13 @@ for (const [width, height] of sizes)
           await commit(page);
         }
         const panel = await visibleFeedback(page);
-        await expect(panel).toContainText("设置已保存，推荐尚未刷新");
+        await expect(panel).toContainText("偏好已保存，推荐刷新失败");
         await expect(panel).toContainText(
           protection === "off"
             ? "临时收听未开启"
             : protection === "active"
               ? "临时收听中"
-              : "已到提醒时间",
+              : "临时收听仍开启",
         );
         await expect(panel).not.toContainText(/revision|operationId/);
         const copySize = await panel
@@ -275,14 +275,14 @@ test("closeout AI equal values and null have distinct honest copy", async ({
   await naturalStart(page);
   await want(page);
   await commit(page);
-  await button(page, "AI 实验 · 本地解析").click();
+  await button(page, "用一句话调整（实验）").click();
   await page.getByLabel("描述这次想听什么").fill("想听民谣");
-  await button(page, "生成候选预览").click();
+  await button(page, "预览设置").click();
   await expect(page.locator(".candidate-diff")).toContainText(
-    "未提及，保持不变",
+    "保持不变",
   );
   await expect(page.locator(".candidate-diff")).toContainText("与当前设置一致");
   const revision = (await getState(page)).revision;
-  await button(page, "采用到草稿").click();
+  await button(page, "添加到本次设置").click();
   expect((await getState(page)).revision).toBe(revision);
 });

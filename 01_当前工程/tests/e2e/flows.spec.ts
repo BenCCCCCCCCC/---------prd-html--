@@ -20,7 +20,7 @@ test("AC01 AC02 AC03 initial draft / return / cancel / focus return", async ({
 }) => {
   await start(page);
   const trigger = page.getByRole("button", {
-    name: "调整本次推荐偏好",
+    name: "调整推荐偏好",
     exact: true,
   });
   await trigger.click();
@@ -74,17 +74,17 @@ test("AC06 promote requires explicit diff confirmation and management", async ({
   await want(page);
   await commit(page);
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /影响范围/ }).click();
-  await page.getByRole("radio", { name: /长期偏好/ }).check();
+  await page.getByRole("radio", { name: /^长期偏好/ }).check();
   await page.getByRole("button", { name: "完成", exact: true }).click();
   await expect(page.getByRole("button", { name: "确认调整" })).toBeDisabled();
   await page.getByRole("button", { name: /影响范围/ }).click();
   await page.getByRole("checkbox", { name: "保存当前差异到长期" }).check();
   await commit(page);
   await expect(
-    page.getByRole("heading", { name: "确认长期保存差异" }),
+    page.getByRole("heading", { name: "确认长期保存" }),
   ).toBeVisible();
   expect((await getState(page)).persistent.positiveTagIds).toEqual([]);
   await page.getByRole("button", { name: "确认长期保存", exact: true }).click();
@@ -93,7 +93,7 @@ test("AC06 promote requires explicit diff confirmation and management", async ({
   ]);
   expect((await getState(page)).session.positiveTagIds).toBeNull();
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: "已保存偏好 →" }).click();
   await page.getByRole("button", { name: "移除民谣", exact: true }).click();
@@ -135,7 +135,7 @@ test("AC14 AC15 AC16 AC17 Demo 3 playlist isolation and reminder", async ({
   await page.getByRole("button", { name: "推进4小时", exact: true }).click();
   expect((await getState(page)).protection).toBe("review_required");
   await expect(page.locator(".protection-bar")).toContainText(
-    "当前仍不用于长期推荐",
+    "临时收听仍开启",
   );
   await page.getByRole("button", { name: "推荐队列", exact: true }).click();
   await expect(page.locator(".mini-player")).toContainText("保护持续");
@@ -166,7 +166,7 @@ test("AC19 save failure retry and refresh failure keeps protection", async ({
   await page.getByLabel("下次保存场景").selectOption("refresh");
   await enableProtection(page);
   await expect(
-    page.getByRole("status").filter({ hasText: "设置已保存，推荐尚未刷新。" }),
+    page.getByRole("status").filter({ hasText: "偏好已保存，推荐刷新失败。" }),
   ).toBeVisible();
   expect((await getState(page)).protection).toBe("active");
   await page.getByRole("button", { name: "重试刷新" }).click();
@@ -209,7 +209,7 @@ test("AC23 empty result conservative fallback", async ({ page }) => {
   await page.getByRole("button", { name: "模拟结果为空" }).click();
   await page.getByRole("button", { name: "推荐队列", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "当前没有可用结果" }),
+    page.getByRole("heading", { name: "暂无符合设置的推荐" }),
   ).toBeVisible();
   expect((await getState(page)).trackId).toBe("T01");
   await page.getByRole("button", { name: "恢复正常候选池" }).click();
@@ -220,15 +220,15 @@ test("AC24 AI ready editable draft requires final confirmation", async ({
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("以后都想多听民谣");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(
-    page.getByRole("heading", { name: "已识别 · 请核对候选" }),
+    page.getByRole("heading", { name: "请确认以下设置" }),
   ).toBeVisible();
   expect((await getState(page)).revision).toBe(0);
-  await page.getByRole("button", { name: "采用到草稿" }).click();
+  await page.getByRole("button", { name: "添加到本次设置" }).click();
   await expect(page.getByRole("button", { name: /影响范围/ })).toContainText(
     "仅本次",
   );
@@ -244,28 +244,28 @@ for (const [input, status] of [
   test("AC25 AI " + status, async ({ page }) => {
     await start(page);
     await page
-      .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+      .getByRole("button", { name: "用一句话调整（实验）", exact: true })
       .click();
     await page.getByLabel("描述这次想听什么").fill(input);
-    await page.getByRole("button", { name: "生成候选预览" }).click();
+    await page.getByRole("button", { name: "预览设置" }).click();
     await expect(
       page.getByRole("heading", { name: status, exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "采用到草稿" }),
+      page.getByRole("button", { name: "添加到本次设置" }),
     ).toBeDisabled();
     expect((await getState(page)).revision).toBe(0);
   });
 test("AC26 cancel parse leaves no candidate", async ({ page }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("想听民谣");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await page.getByRole("button", { name: "取消解析", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("已取消解析");
-  await expect(page.getByRole("button", { name: "采用到草稿" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "添加到本次设置" })).toBeDisabled();
 });
 test("AC27 reload restores synthetic state; raw text absent; reset is namespaced; no outbound request", async ({
   page,
@@ -279,10 +279,10 @@ test("AC27 reload restores synthetic state; raw text absent; reset is namespaced
   await commit(page);
   await page.evaluate(() => sessionStorage.setItem("unrelated", "retain"));
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("不要写进存储的原文");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(
     page.getByRole("heading", { name: "暂不支持", exact: true }),
   ).toBeVisible();
@@ -306,7 +306,7 @@ test("AC28 keyboard modal traps focus at 320px and 200% text", async ({
   await start(page);
   await page.addStyleTag({ content: "html{font-size:200%}" });
   const trigger = page.getByRole("button", {
-    name: "调整本次推荐偏好",
+    name: "调整推荐偏好",
     exact: true,
   });
   await trigger.focus();
@@ -350,7 +350,7 @@ test("AC30 disabling AI does not break three manual tasks", async ({
   await notes(page);
   await page.getByRole("checkbox", { name: "启用 R07 本地实验" }).uncheck();
   await expect(
-    page.getByRole("button", { name: "AI 实验 · 本地解析", exact: true }),
+    page.getByRole("button", { name: "用一句话调整（实验）", exact: true }),
   ).toHaveCount(0);
   await want(page);
   await commit(page);
@@ -379,7 +379,7 @@ test("AC31 AC32 AC33 AC34 decisions JSON renders quick/deep labels and stacked a
   await expect(page.getByText("延后 · 方案 C").last()).toBeVisible();
   await expect(
     page.getByRole("heading", {
-      name: "A/B 对照实验：先过健康 Gate，再看效果",
+      name: "A/B 对照实验计划",
     }),
   ).toBeVisible();
   await noOverflow(page);

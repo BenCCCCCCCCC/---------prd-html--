@@ -1,6 +1,13 @@
 # 参考资料地址
 
-W01为2026-09-06复核的匹配来源；其余沿用既有2026-09-05来源记录，不宣称本轮全部重新核验。
+外部资料整理于 2026-09-05，W01 链接于 2026-09-06 复核。
+
+## 项目材料 S01–S05
+
+- S01：PRD v0.4，含 2026-08-28 的产品观察和播放器参考。
+- S02、S03：课堂转写及总结，用于梳理用户分层、推荐规则、指标与验收。
+- S04：课程报告《网易云音乐 App 用户调研、反馈与优化分析》，问卷共 15 道题，报告列出 20 个模拟回答案例。2026-11-26 核对报告首页。
+- S05：Figma 文件 `ZbKyQeHug7rM5P88GBSmlY` 的 03_Demo，作为播放器与弹层的视觉参考。
 
 ## W01｜TME：2025年第四季度及全年业绩（2026-03-17）
 https://ir.tencentmusic.com/2026-03-17-Tencent-Music-Entertainment-Group-Announces-Fourth-Quarter-and-Full-Year-2025-Unaudited-Financial-Results

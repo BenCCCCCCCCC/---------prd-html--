@@ -14,10 +14,10 @@ page.on("request", (r) => {
 try {
   await page.goto("http://127.0.0.1:4173/#/demo");
   await expect(
-    page.getByRole("button", { name: "调整本次推荐偏好", exact: true }),
+    page.getByRole("button", { name: "调整推荐偏好", exact: true }),
   ).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole("button", { name: "调整本次推荐偏好", exact: true }).click();
+  await page.getByRole("button", { name: "调整推荐偏好", exact: true }).click();
   await page.getByRole("button", { name: /本次想听/ }).click();
   await page.getByRole("radio", { name: "探索", exact: true }).check();
   await page.getByRole("button", { name: "民谣", exact: true }).click();

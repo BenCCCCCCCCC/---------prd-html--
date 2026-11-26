@@ -5,12 +5,12 @@ export async function start(page: Page) {
   await page.goto("/#/demo");
   await page.evaluate(() => scrollTo(0, 0));
   await expect(
-    page.getByRole("button", { name: "调整本次推荐偏好", exact: true }),
+    page.getByRole("button", { name: "调整推荐偏好", exact: true }),
   ).toBeVisible();
 }
 export async function want(page: Page) {
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /本次想听/ }).click();
   await page.getByRole("radio", { name: "探索", exact: true }).check();
@@ -22,7 +22,7 @@ export async function commit(page: Page) {
 }
 export async function enableProtection(page: Page) {
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /影响范围/ }).click();
   await page.getByRole("switch").check();

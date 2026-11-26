@@ -17,7 +17,7 @@ test("browser back follows subpage then root cancellation", async ({
   await expect(page.getByRole("dialog")).not.toBeVisible();
   expect((await getState(page)).revision).toBe(0);
   await expect(
-    page.getByRole("button", { name: "调整本次推荐偏好", exact: true }),
+    page.getByRole("button", { name: "调整推荐偏好", exact: true }),
   ).toBeFocused();
 });
 test("axe AI candidate, error, refusal and protected queue", async ({
@@ -25,18 +25,18 @@ test("axe AI candidate, error, refusal and protected queue", async ({
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(page.getByRole("status")).toContainText("出错");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   for (const [input, title] of [
-    ["想探索一下民谣", "已识别 · 请核对候选"],
+    ["想探索一下民谣", "请确认以下设置"],
     ["这周少推摇滚", "需要确认"],
     ["删除播放历史", "暂不支持"],
   ]) {
     await page.getByLabel("描述这次想听什么").fill(input);
-    await page.getByRole("button", { name: "生成候选预览" }).click();
+    await page.getByRole("button", { name: "预览设置" }).click();
     await expect(
       page.getByRole("heading", { name: title, exact: true }),
     ).toBeVisible();

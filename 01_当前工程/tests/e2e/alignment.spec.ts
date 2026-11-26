@@ -7,7 +7,7 @@ test("B21 V03 categories retain cross-tab choices, theme reachable and fourth re
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /本次想听/ }).click();
   await expect(
@@ -54,21 +54,21 @@ test("B21 V04 keyboard Switch remains independent from scope and draft commit", 
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /影响范围/ }).click();
-  const toggle = page.getByRole("switch", { name: "本次听歌不影响长期推荐" });
+  const toggle = page.getByRole("switch", { name: "临时收听" });
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(toggle).toBeChecked();
   await expect(page.getByRole("radio", { name: /^仅本次/ })).toBeChecked();
   expect((await getState(page)).protection).toBe("off");
-  await page.getByRole("radio", { name: /长期偏好/ }).check();
+  await page.getByRole("radio", { name: /^长期偏好/ }).check();
   await expect(toggle).toBeChecked();
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(toggle).not.toBeChecked();
-  await expect(page.getByRole("radio", { name: /长期偏好/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /^长期偏好/ })).toBeChecked();
   await page.keyboard.press("Space");
   await page.getByRole("button", { name: "完成", exact: true }).click();
   await page.getByRole("button", { name: "确认调整", exact: true }).click();
@@ -81,17 +81,17 @@ test("B21 V05 candidate segmented and category edits only adopt into draft", asy
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("想探索一下民谣");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await page.getByRole("radio", { name: "熟悉", exact: true }).check();
   await page.getByRole("tab", { name: "主题", exact: true }).click();
   await page.getByRole("button", { name: "纯音乐", exact: true }).click();
   await expect(page.locator(".candidate-diff")).toContainText("熟悉");
   await expect(page.locator(".candidate-diff")).toContainText("纯音乐");
   expect((await getState(page)).revision).toBe(0);
-  await page.getByRole("button", { name: "采用到草稿" }).click();
+  await page.getByRole("button", { name: "添加到本次设置" }).click();
   await expect(page.getByRole("button", { name: /本次想听/ })).toContainText(
     "熟悉",
   );
@@ -109,19 +109,19 @@ test("B21 V05 unmentioned freshness stays null and can be explicitly restored", 
 }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "AI 实验 · 本地解析", exact: true })
+    .getByRole("button", { name: "用一句话调整（实验）", exact: true })
     .click();
   await page.getByLabel("描述这次想听什么").fill("想听民谣");
-  await page.getByRole("button", { name: "生成候选预览" }).click();
+  await page.getByRole("button", { name: "预览设置" }).click();
   await expect(page.locator(".candidate-diff")).toContainText(
-    "未提及，保持不变",
+    "保持不变",
   );
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
   await page.getByRole("radio", { name: "探索", exact: true }).check();
   await page
     .getByRole("button", { name: "新鲜程度保持不变", exact: true })
     .click();
-  await page.getByRole("button", { name: "采用到草稿" }).click();
+  await page.getByRole("button", { name: "添加到本次设置" }).click();
   await expect(page.getByRole("button", { name: /本次想听/ })).toContainText(
     "平衡",
   );
@@ -141,7 +141,7 @@ for (const width of [320, 390, 768, 1440])
     await start(page);
     await page.addStyleTag({ content: "html{font-size:200%}" });
     await page
-      .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+      .getByRole("button", { name: "调整推荐偏好", exact: true })
       .click();
     const product = await page.getByTestId("product").boundingBox();
     const dialog = await page.getByRole("dialog").boundingBox();
@@ -169,7 +169,7 @@ for (const width of [320, 390, 768, 1440])
 test("B21 axe category panels, selected radio and Switch", async ({ page }) => {
   await start(page);
   await page
-    .getByRole("button", { name: "调整本次推荐偏好", exact: true })
+    .getByRole("button", { name: "调整推荐偏好", exact: true })
     .click();
   await page.getByRole("button", { name: /本次想听/ }).click();
   await page.getByRole("radio", { name: "探索", exact: true }).check();

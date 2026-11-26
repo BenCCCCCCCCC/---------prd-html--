@@ -4,7 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import original from "../docs/PRD_v0.6.md?raw";
 import originalUrl from "../docs/PRD_v0.6.md?url";
-import sourceUrl from "../docs/SOURCES_v0.6.md?url";
+import sourceUrl from "../docs/SOURCES_v0.6.md?url&no-inline";
 import flowUrl from "../design/flow_roles.png";
 import { version } from "../package.json";
 
@@ -50,8 +50,8 @@ function PrdMarkdown({ body, title }: { body: string; title: string }) {
         ),
         a: ({ href, children }) => (
           <a
-            href={href === "SOURCES.md" ? sourceUrl : href}
-            download={href === "SOURCES.md" ? "SOURCES.md" : undefined}
+            href={href === "SOURCES_v0.6.md" ? sourceUrl : href}
+            download={href === "SOURCES_v0.6.md" ? "SOURCES_v0.6.md" : undefined}
           >
             {children}
           </a>
@@ -162,7 +162,6 @@ export default function Reader() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="例如：使用频率"
             />
-            <p className="reading-hint">正文完整展开，也可使用浏览器查找。</p>
             {query.trim() && (
               <>
                 <p role="status">
@@ -197,18 +196,18 @@ export default function Reader() {
             <h1>网易云音乐｜推荐控制链路优化</h1>
             <p className="document-subtitle">产品需求文档与交互原型</p>
             <p className="document-meta">
-              PRD v0.6 · 原型 v{version} · 2026-09-06
+              PRD v0.6 · 原型 v{version} · 2026-11-26
             </p>
             <p className="document-status">状态：需求评审稿</p>
             <div className="document-actions">
               <a href={originalUrl} download="PRD_v0.6_需求评审稿.md">
-                下载正文（MD）
+                下载 Markdown
               </a>
               <a href="./documents/PRD_v0.6_需求评审稿.docx" download>
-                下载正文（Word）
+                下载 Word
               </a>
               <a href="./documents/PRD_v0.6_需求评审稿.pdf" download>
-                下载正文（PDF）
+                下载 PDF
               </a>
               <button onClick={() => window.print()}>打印完整文档</button>
             </div>

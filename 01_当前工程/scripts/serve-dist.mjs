@@ -1,8 +1,15 @@
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { gzipSync } from "node:zlib";
-const root = resolve("dist");
+const built = resolve("dist");
+const { version } = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+);
+const root = existsSync(resolve(built, "index.html"))
+  ? built
+  : resolve("..", "02_交付文件", "v" + version, "dist");
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",

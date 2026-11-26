@@ -1,0 +1,46 @@
+{
+  "version": "0.3.3",
+  "prdVersion": "0.6",
+  "date": "2026-11-26",
+  "browser": "Chrome 158 on Windows",
+  "unit": 87,
+  "e2e": {
+    "expected": 107,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "visual": {
+    "expected": 4,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "snapshots": 72,
+  "viewports": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "readerAndDownloads": {
+    "expected": 2,
+    "unexpected": 0,
+    "skipped": 0,
+    "flaky": 0
+  },
+  "content": {
+    "sections": 19,
+    "tables": 22,
+    "textDiagrams": 3,
+    "figures": 1,
+    "wordBodyMatchesMarkdown": true,
+    "pdfPages": 16,
+    "pdfSourceUrl": "https://github.com/BenCCCCCCCCC/---------prd-html--/blob/master/01_当前工程/docs/SOURCES_v0.6.md"
+  },
+  "deliverySHA256": {
+    "PRD_v0.6.md": "fc304c49c4a43fd44d3143ae011784f84e5e3fe6e6c38b2d886282724975bdfd",
+    "PRD_v0.6_需求评审稿.docx": "56ce43b03168308dce1ce2efc2ef45f49779417405ebeea180e58c9b5c1ce8ac",
+    "PRD_v0.6_需求评审稿.pdf": "5768050b46cf539793e916cf0d4395fdcb71e8006c701679570603b4390333ea"
+  }
+}

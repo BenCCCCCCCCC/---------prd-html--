@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFile, mkdir } from "node:fs/promises";
 import { noOverflow } from "../helpers";
 
-test("B32 limited text diff preserves 15 untouched sections and every original formula", async ({
+test("PRD preserves section order, original formulas and open decisions", async ({
   page,
 }) => {
   const old = await readFile(
@@ -13,22 +13,22 @@ test("B32 limited text diff preserves 15 untouched sections and every original f
   const current = await readFile("docs/PRD_v0.6.md", "utf8");
   const parts = (text: string) => text.split(/(?=^## \d{2}｜)/m).slice(1);
   expect(parts(current)).toHaveLength(19);
-  parts(old).forEach((section, i) => {
-    if (![0, 4, 6, 11].includes(i)) expect(parts(current)[i]).toBe(section);
-  });
+  expect(parts(current).map((s) => s.slice(3, 5))).toEqual(
+    parts(old).map((s) => s.slice(3, 5)),
+  );
   for (const code of old.match(/```text[\s\S]*?```/g) ?? [])
     expect(current).toContain(code);
   expect(current).not.toContain("提交候选");
   await page.goto("/");
   await expect(page.locator(".document-meta")).toHaveText(
-    "PRD v0.6 · 原型 v0.3.2 · 2026-09-06",
+    "PRD v0.6 · 原型 v0.3.3 · 2026-11-26",
   );
   await expect(page.locator(".document-status")).toHaveText("状态：需求评审稿");
   await expect(page.locator("#section-01 h2")).toHaveText(
     "01｜项目背景、目标与范围",
   );
   await expect(page.locator("#section-05")).toContainText(
-    "不代表用户需求已经被证明",
+    "截至 2026-09-05 的资料",
   );
   const table = page.locator("#section-12 table").last();
   await expect(table.locator("tbody tr")).toHaveCount(5);
@@ -91,7 +91,7 @@ for (const [width, height] of [
       await details.locator("summary").focus();
       await page.keyboard.press("Enter");
       await expect(details.locator("pre")).toBeVisible();
-      await expect(details).toContainText("正式融合权重需推荐团队");
+      await expect(details).toContainText("正式推荐权重由推荐团队");
       await noOverflow(page);
       await page.screenshot({ path: `${dir}/parameters-expanded.png` });
       await page

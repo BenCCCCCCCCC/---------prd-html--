@@ -93,7 +93,7 @@ export default function ReferencePlayer({
           onClick={() => onOpen()}
         >
           <span>
-            调整本次推荐偏好 <span aria-hidden="true">›</span>
+            调整推荐偏好 <span aria-hidden="true">›</span>
           </span>
         </button>
       </div>
